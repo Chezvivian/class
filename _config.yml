@@ -79,6 +79,10 @@ ordered_collections:
   - history
   - others
 
+# 访问统计(GoatCounter):填站点代码即启用,留空/删除则完全关闭。
+# 后台: https://<代码>.goatcounter.com
+goatcounter:      chezvivian
+
 page_width: 1100px
 
 destination:      ./_site

@@ -16,3 +16,25 @@
 @media (max-width: 600px) {
   #toggle-summary-btn { left: 8px; top: 8px; }
 }
+
+/* 侧栏底部:访问统计(GoatCounter,数字由 _includes/goatcounter.html 填充) */
+.book-summary nav { min-height: calc(100% - 38px); }
+.book-summary .site-stats {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  box-sizing: border-box;
+  padding: 10px 15px;
+  font-size: 12px;
+  line-height: 18px;
+  color: #939da3;
+  background: inherit;            /* 跟随各阅读主题(白/米色/夜间)的侧栏底色 */
+  border-top: 1px solid rgba(0, 0, 0, .07);
+}
+.book-summary .site-stats[hidden] { display: none; }
+.book-summary .site-stats b { font-weight: 600; color: #364149; font-variant-numeric: tabular-nums; }
+.book.color-theme-1 .book-summary .site-stats b { color: #877f6a; }
+.book.color-theme-2 .book-summary .site-stats b { color: #c1c6d7; }

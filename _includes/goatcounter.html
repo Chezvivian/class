@@ -1,0 +1,112 @@
+{%- comment -%}
+  GoatCounter 访问统计 + 侧栏访问数显示。由 footer.html 引入(整站只执行一次)。
+
+  为什么不用官方默认的"加载即计数":
+  本主题是 GitBook 式单页应用,点侧栏时只用 ajax 替换 .book,不会整页刷新,
+  默认脚本只会统计首次进入的页面。所以关掉 no_onload,改在 gitbook 的
+  page.change 事件(首次进入 + 每次站内跳转都会触发)里手动上报。
+
+  count.js 自托管在 assets/gitbook/goatcounter/,避免国内访问 gc.zgo.at 过慢;
+  上报请求和读取数字的请求仍然发往 https://{{ site.goatcounter }}.goatcounter.com。
+{%- endcomment -%}
+<script data-goatcounter="https://{{ site.goatcounter }}.goatcounter.com/count"
+        data-goatcounter-settings='{"no_onload": true}'
+        async src="{{ site.baseurl }}/assets/gitbook/goatcounter/count.js"></script>
+<script>
+(function () {
+    var API = 'https://{{ site.goatcounter }}.goatcounter.com/counter/';
+    var CACHE_KEY = 'gc_site_stats_v1';
+    var CACHE_TTL = 10 * 60 * 1000;   // 本地缓存 10 分钟;GoatCounter 服务端本身还有最长 4 小时缓存
+    var lastPath = null;
+
+    /* ---------- 1. 上报浏览量 ---------- */
+
+    function whenCounterReady(fn) {
+        var tries = 0;
+        (function poll() {
+            if (window.goatcounter && typeof window.goatcounter.count === 'function') return fn();
+            if (++tries < 100) setTimeout(poll, 100);   // 最多等 10 秒,脚本被拦截就放弃
+        })();
+    }
+
+    function track() {
+        var path = location.pathname;
+        if (path === lastPath) return;               // 同一路径不重复上报
+        var vars = { path: path };
+        // 站内跳转时 document.referrer 还是最初的外部来源,传空串避免重复计入
+        if (lastPath !== null) vars.referrer = '';
+        lastPath = path;
+        whenCounterReady(function () { window.goatcounter.count(vars); });
+    }
+
+    /* ---------- 2. 侧栏底部显示"总浏览 / 今日" ---------- */
+
+    // 以东八区为准的 YYYY-MM-DD
+    function today() {
+        return new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
+    }
+
+    function readCache() {
+        try {
+            var c = JSON.parse(sessionStorage.getItem(CACHE_KEY));
+            if (c && c.day === today()) return c;
+        } catch (e) {}
+        return null;
+    }
+
+    function render(c) {
+        var box = document.getElementById('site-stats');
+        if (!box || !c) return;
+        var total = box.querySelector('[data-stat="total"]');
+        var day = box.querySelector('[data-stat="today"]');
+        if (c.total == null && c.today == null) return;   // 一个数都没拿到就保持隐藏
+        if (total) total.textContent = c.total == null ? '–' : c.total;
+        if (day) day.textContent = c.today == null ? '–' : c.today;
+        box.hidden = false;
+    }
+
+    // 成功返回格式化后的字符串;接口 404 表示"该范围还没有数据",按 0 处理;其它情况返回 null
+    function fetchCount(query, cb) {
+        var x = new XMLHttpRequest();
+        x.open('GET', API + 'TOTAL.json' + query);
+        x.timeout = 8000;
+        x.onload = function () {
+            if (x.status === 200) {
+                try { return cb(String(JSON.parse(x.responseText).count)); } catch (e) {}
+            }
+            cb(x.status === 404 ? '0' : null);
+        };
+        x.onerror = x.ontimeout = function () { cb(null); };
+        x.send();
+    }
+
+    var inflight = false;
+    function refreshStats() {
+        var cached = readCache();
+        render(cached);   // 侧栏每次跳转都会被整体替换,先用缓存立刻填上
+        if (inflight || (cached && Date.now() - cached.t < CACHE_TTL)) return;
+        inflight = true;
+
+        var d = today(), result = { day: d, t: Date.now(), total: null, today: null }, left = 2;
+        function done() {
+            if (--left) return;
+            inflight = false;
+            try { sessionStorage.setItem(CACHE_KEY, JSON.stringify(result)); } catch (e) {}
+            render(result);
+        }
+        fetchCount('', function (n) { result.total = n; done(); });
+        fetchCount('?start=' + d + '&end=' + d, function (n) { result.today = n; done(); });
+    }
+
+    /* ---------- 3. 挂到 gitbook 的页面切换事件 ---------- */
+
+    if (typeof require === 'function') {
+        require(['gitbook'], function (gitbook) {
+            gitbook.events.on('page.change', function () {
+                track();
+                refreshStats();
+            });
+        });
+    }
+})();
+</script>

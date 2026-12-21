@@ -116,4 +116,12 @@
             {% endif %}
         </ul>
     </nav>
+
+    {%- if site.goatcounter -%}
+    <!-- 访问统计显示(数字由 goatcounter.html 里的脚本填充,取不到数据时保持隐藏) -->
+    <div class="site-stats" id="site-stats" hidden>
+        <span>总浏览 <b data-stat="total">–</b></span>
+        <span>今日 <b data-stat="today">–</b></span>
+    </div>
+    {%- endif -%}
 </div>

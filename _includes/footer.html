@@ -30,6 +30,11 @@
     {%- endfor -%}
 {% endif %}
 
+{%- if site.goatcounter -%}
+    <!-- goatcounter -->
+    {%- include goatcounter.html -%}
+{%- endif -%}
+
 {%- if site.tracker -%}
     <!-- trackers -->
     {%- if site.tracker.google_analytics -%}
