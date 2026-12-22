@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>用法选择 · 期末复习小游戏</title>
+<link rel="stylesheet" href="../shared/style.css">
+</head>
+<body>
+<main class="wrap">
+  <nav><a href="../index.html">← 返回复习小游戏</a></nav>
+  <h1>用法选择</h1>
+  <div id="app"></div>
+  <footer>本页为复习练习，依据课堂材料编写，不是期末原题或命题预测。</footer>
+</main>
+<script src="../shared/data.js"></script>
+<script src="../shared/app.js"></script>
+<script>
+(function () {
+  var p = BE.p;
+  BE.runGame({
+    name: '用法选择',
+    items: function () { return REVIEW_DATA.usage; },
+    render: function (q, api) {
+      var correct = q.options[0];
+      api.card.appendChild(p(q.sentence, 'prompt'));
+      api.card.appendChild(BE.choices(api, q.options, correct, function (picked, ok, order) {
+        api.record({ question: q.sentence, your: picked, correct: correct, ok: ok });
+        var basis = [p('考查点：' + q.type)].concat(order.map(function (opt, idx) {
+          return p('ABCD'[idx] + '. ' + opt + (opt === correct ? '（正确）' : '') + '：' + q.why[q.options.indexOf(opt)]);
+        }));
+        api.feedback({
+          answer: [p(correct, 'prompt'), p(q.sentence.replace('______', correct))],
+          basis: basis,
+          more: [p('换个句子：' + q.more)]
+        }, ok);
+        api.showNext();
+      }));
+    }
+  });
+})();
+</script>
+</body>
+</html>

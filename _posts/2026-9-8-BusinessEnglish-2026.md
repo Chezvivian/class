@@ -16,6 +16,14 @@ layout: post
 <strong>历史学期完整课件：</strong><a href="/class/archive/BusinessEnglish-2025/" target="_blank">2025秋《大学商务英语（一）》课件</a>
 </div>
 
+<!-- 期末复习小游戏入口 -->
+<div style="margin:0 0 32px 0;">
+  <a href="{{ '/BE_pdf/2026autumn/review-games/' | relative_url }}" style="display:block; background:#1f3f86; color:#fff; border-radius:12px; padding:22px 30px; text-align:center; text-decoration:none; box-shadow:0 4px 14px rgba(31,63,134,0.25);">
+    <span style="display:block; font-size:1.6em; font-weight:700; color:#fff;">期末复习小游戏</span>
+    <span style="display:block; margin-top:6px; color:#fff;">复习本学期单词的词义、搭配和词形变化，以及用法和商务术语。</span>
+  </a>
+</div>
+
 <!-- 课件与精读表格 -->
 ## 学期课件与视频资源
 

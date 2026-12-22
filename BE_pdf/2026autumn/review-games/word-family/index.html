@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>词族变形 · 期末复习小游戏</title>
+<link rel="stylesheet" href="../shared/style.css">
+</head>
+<body>
+<main class="wrap">
+  <nav><a href="../index.html">← 返回复习小游戏</a></nav>
+  <h1>词族变形</h1>
+  <div id="app"></div>
+  <footer>本页为复习练习，依据课堂材料编写，不是期末原题或命题预测。</footer>
+</main>
+<script src="../shared/data.js"></script>
+<script src="../shared/app.js"></script>
+<script>
+(function () {
+  var p = BE.p;
+  BE.runGame({
+    name: '词族变形',
+    items: function () { return REVIEW_DATA.wordForms; },
+    pickKey: function (i) { return i.unit + i.chain; },
+    render: function (w, api) {
+      var question = w.sentence + ' (' + w.base + ')';
+      api.card.appendChild(p('用括号中词的正确形式填空', 'muted'));
+      api.card.appendChild(p(question, 'prompt'));
+      api.card.appendChild(BE.typing('写出正确形式', function (value) {
+        var ok = w.answers.map(BE.normalize).indexOf(BE.normalize(value)) >= 0;
+        api.record({ question: question, your: value || '（未作答）', correct: w.answers[0], ok: ok });
+        var answer = [p(w.answers[0], 'prompt'), p(w.sentence.replace('______', w.answers[0]))];
+        var more = [p('词族变化链：' + w.chain)];
+        if (w.more) more.push(p('同一词族的另一个形式：' + w.more), p('例句出处：' + w.moreFrom, 'muted'));
+        if (w.pitfall) more.push(p('易错点：' + w.pitfall));
+        api.feedback({ answer: answer, basis: [p('为什么用这个形式：' + w.reason)], more: more }, ok);
+        api.showNext();
+      }));
+    }
+  });
+})();
+</script>
+</body>
+</html>

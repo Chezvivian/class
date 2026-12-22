@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>词义闪卡 · 期末复习小游戏</title>
+<link rel="stylesheet" href="../shared/style.css">
+</head>
+<body>
+<main class="wrap">
+  <nav><a href="../index.html">← 返回复习小游戏</a></nav>
+  <h1>词义闪卡</h1>
+  <div id="app"></div>
+  <footer>本页为复习练习，依据课堂材料编写，不是期末原题或命题预测。</footer>
+</main>
+<script src="../shared/data.js"></script>
+<script src="../shared/vocab-extra.js"></script>
+<script src="../shared/app.js"></script>
+<script>
+(function () {
+  var el = BE.el, p = BE.p;
+
+  function info(v) {
+    var x = VOCAB_EXTRA[v.unit + '|' + v.word] || {};
+    var answer = [
+      p(v.word + (x.phonetic ? '  ' + x.phonetic : ''), 'prompt'),
+      p((v.pos ? v.pos + ' ' : '') + v.zh + (v.pos ? '' : '（合订本未标注词性）')),
+      p('常用搭配：' + v.colloc)
+    ];
+    if (x.example) answer.push(p('例句：' + x.example));
+    var basis = [];
+    if (x.phonetic) basis.push(p((x.example ? '音标与例句：' : '音标：') + x.source + ' · ' + x.section, 'muted'));
+    var more = [p('搭配：' + v.colloc)];
+    if (v.family) more.push(p('相关词形：' + v.family));
+    if (v.note) more.push(p('提示：' + v.note));
+    return { answer: answer, basis: basis, more: more };
+  }
+
+  BE.runGame({
+    name: '词义闪卡',
+    modes: [
+      { id: 'recall', label: '看英文，想中文', desc: '先回忆中文和词性，翻面核对后自评。' },
+      { id: 'spell', label: '看中文和搭配，写英文', desc: '输入对应的英文单词或短语。' }
+    ],
+    items: function () { return REVIEW_DATA.vocab; },
+    render: function (v, api, mode) {
+      var card = api.card;
+      if (mode === 'recall') {
+        card.appendChild(p(v.word, 'big'));
+        card.appendChild(p(v.pos ? '先在心里说出中文和词性，再翻面。' : '先在心里说出中文意思，再翻面。', 'center muted'));
+        var flip = el('button', { type: 'button', class: 'btn primary next', text: '翻面核对', onclick: function () {
+          flip.remove();
+          var rate = el('div', { class: 'actions' }, [['记得', true], ['不记得', false]].map(function (c) {
+            return el('button', { type: 'button', class: 'btn' + (c[1] ? ' primary' : ''), text: c[0], onclick: function () {
+              api.record({ question: v.word, your: c[0] + '（自评）', correct: (v.pos ? v.pos + ' ' : '') + v.zh, ok: c[1] });
+              api.next();
+            } });
+          }));
+          api.feedback(info(v), null, rate);
+        } });
+        card.appendChild(flip);
+        return;
+      }
+      var words = v.word.replace('...', '').trim().split(/\s+/);
+      card.appendChild(p((v.pos ? v.pos + ' ' : '') + v.zh, 'prompt'));
+      card.appendChild(p('搭配：' + v.masked, 'prompt'));
+      card.appendChild(p('首字母 ' + v.word[0] + '，共 ' + words.length + ' 个词', 'muted'));
+      card.appendChild(BE.typing('输入英文', function (value) {
+        var accepted = [v.word].concat(v.alt).map(BE.normalize);
+        var ok = accepted.indexOf(BE.normalize(value)) >= 0;
+        api.record({ question: v.zh + '｜' + v.masked, your: value || '（未作答）', correct: v.word, ok: ok });
+        api.feedback(info(v), ok);
+        api.showNext();
+      }));
+    }
+  });
+})();
+</script>
+</body>
+</html>

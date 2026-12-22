@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>商务情境选词 · 期末复习小游戏</title>
+<link rel="stylesheet" href="../shared/style.css">
+</head>
+<body>
+<main class="wrap">
+  <nav><a href="../index.html">← 返回复习小游戏</a></nav>
+  <h1>商务情境选词</h1>
+  <div id="app"></div>
+  <footer>本页为复习练习，依据课堂材料编写，不是期末原题或命题预测。</footer>
+</main>
+<script src="../shared/data.js"></script>
+<script src="../shared/app.js"></script>
+<script>
+(function () {
+  var p = BE.p, D = REVIEW_DATA;
+
+  function line(t) { return t.term + '（' + t.zh + '，Unit ' + t.unit + '）：' + t.hint; }
+
+  BE.runGame({
+    name: '商务情境选词',
+    items: function () { return D.termQs; },
+    pickKey: function (i) { return i.term; },
+    render: function (q, api) {
+      var t = D.terms[q.term];
+      api.card.appendChild(p(q.sentence, 'prompt'));
+      api.card.appendChild(BE.choices(api, [q.term].concat(q.distractors), q.term, function (picked, ok) {
+        api.record({ question: q.sentence, your: picked, correct: q.term, ok: ok });
+        var others = [];
+        D.confuse.forEach(function (pair) {
+          var at = pair.indexOf(q.term);
+          if (at >= 0) others.push(D.terms[pair[1 - at]]);
+        });
+        var more = others.length
+          ? [p('容易混淆，对比一下：'), p(line(t))].concat(others.slice(0, 2).map(function (o) { return p(line(o)); }))
+          : [p('辨析提示：' + t.hint)];
+        if (!ok && D.terms[picked] && others.every(function (o) { return o.term !== picked; })) more.push(p('你选的是 ' + line(D.terms[picked])));
+        api.feedback({
+          answer: [p(t.term, 'prompt'), p('中文：' + t.zh), p('辨析提示：' + t.hint)],
+          basis: [],
+          more: more
+        }, ok);
+        api.showNext();
+      }));
+    }
+  });
+})();
+</script>
+</body>
+</html>

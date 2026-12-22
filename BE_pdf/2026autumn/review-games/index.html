@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>期末复习小游戏 · 大学商务英语（一）</title>
+<link rel="stylesheet" href="shared/style.css">
+</head>
+<body>
+<main class="wrap">
+  <nav><a href="../../../posts/2026-9-8-BusinessEnglish-2026/">← 返回课程页面</a></nav>
+  <h1>期末复习小游戏</h1>
+  <p>大学商务英语（一）· 2026 秋。每局最多 10 题，约 5–8 分钟，可反复练习。</p>
+
+  <h3>按单元筛选</h3>
+  <div class="chips" id="units"></div>
+  <p class="notice" id="hint" hidden></p>
+  <div class="games" id="games"></div>
+
+  <div class="panel">
+    <h3>练习记录</h3>
+    <p id="count"></p>
+    <button type="button" class="btn primary" id="export">导出全部记录</button>
+    <p class="muted">记录只保存在这台设备的这个浏览器中，请导出保存。</p>
+  </div>
+  <footer>本页为复习练习，依据课堂材料编写，不是期末原题或命题预测。</footer>
+</main>
+
+<script src="shared/data.js"></script>
+<script src="shared/app.js"></script>
+<script>
+(function () {
+  var D = REVIEW_DATA, el = BE.el;
+  var games = [
+    ['flashcards', '词义闪卡', '回忆中文和词性，或看提示拼出英文。', D.vocab],
+    ['word-family', '词族变形', '用给定词的正确形式填空。', D.wordForms],
+    ['usage', '用法选择', '辨析词语、搭配和句型。', D.usage],
+    ['business-terms', '商务情境选词', '在商务场景里选对术语。', D.termQs]
+  ];
+  var unit = Number(new URLSearchParams(location.search).get('unit')) || 0;
+
+  function draw() {
+    var chips = document.getElementById('units');
+    chips.textContent = '';
+    [0].concat(BE.UNITS).forEach(function (u) {
+      chips.appendChild(el('button', {
+        type: 'button', class: 'chip' + (u === unit ? ' on' : ''), 'aria-pressed': String(u === unit),
+        text: u ? 'Unit ' + u : '全部',
+        onclick: function () {
+          unit = u;
+          history.replaceState(null, '', u ? '?unit=' + u : location.pathname);
+          draw();
+        }
+      }));
+    });
+    var box = document.getElementById('games');
+    box.textContent = '';
+    var missing = [];
+    games.forEach(function (g) {
+      var ok = !unit || g[3].some(function (i) { return i.unit === unit; });
+      if (!ok) missing.push(g[1]);
+      box.appendChild(el('a', {
+        class: 'game', href: ok ? g[0] + '/index.html' + (unit ? '?unit=' + unit : '') : null,
+        'aria-disabled': ok ? null : 'true'
+      }, [el('strong', { text: g[1] }), el('span', { text: ok ? g[2] : '本游戏暂不包含 Unit ' + unit })]));
+    });
+    var hint = document.getElementById('hint');
+    hint.hidden = !missing.length;
+    hint.textContent = missing.length ? 'Unit ' + unit + ' 是自学单元，目前可用“词义闪卡”练习。' + missing.join('、') + '暂不包含该单元。' : '';
+    document.getElementById('count').textContent = '本浏览器已保存 ' + BE.allRecords().length + ' 条答题记录。';
+  }
+
+  document.getElementById('export').onclick = function () { BE.exportCSV(BE.allRecords()); };
+  window.addEventListener('pageshow', draw);
+  draw();
+})();
+</script>
+</body>
+</html>
