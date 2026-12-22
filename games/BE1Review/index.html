@@ -8,9 +8,17 @@
 </head>
 <body>
 <main class="wrap">
-  <nav><a href="../../../posts/2026-9-8-BusinessEnglish-2026/">← 返回课程页面</a></nav>
-  <h1>期末复习小游戏</h1>
-  <p>大学商务英语（一）· 2026 秋。每局最多 10 题，约 5–8 分钟，可反复练习。</p>
+  <nav><a href="../../posts/2026-9-8-BusinessEnglish-2026/">← 返回课程页面</a></nav>
+  <header class="hub-hero">
+    <div class="friends">
+      <img src="shared/img/cat.svg" alt="" width="68" height="68">
+      <img src="shared/img/sprout.svg" alt="" width="68" height="68">
+      <img src="shared/img/star.svg" alt="" width="68" height="68">
+      <img src="shared/img/bag.svg" alt="" width="68" height="68">
+    </div>
+    <h1>期末复习小游戏</h1>
+    <p>大学商务英语（一）· 2026 秋<br>每局最多 10 题，选一个小伙伴开始玩吧。</p>
+  </header>
 
   <h3>按单元筛选</h3>
   <div class="chips" id="units"></div>
@@ -32,10 +40,10 @@
 (function () {
   var D = REVIEW_DATA, el = BE.el;
   var games = [
-    ['flashcards', '词义闪卡', '回忆中文和词性，或看提示拼出英文。', D.vocab],
-    ['word-family', '词族变形', '用给定词的正确形式填空。', D.wordForms],
-    ['usage', '用法选择', '辨析词语、搭配和句型。', D.usage],
-    ['business-terms', '商务情境选词', '在商务场景里选对术语。', D.termQs]
+    ['flashcards', '词义闪卡', '翻牌回忆词义，或看提示拼英文。', D.vocab, 'cat'],
+    ['word-family', '词族变形', '用给定词的正确形式填空。', D.wordForms, 'sprout'],
+    ['usage', '用法选择', '辨析词语、搭配和句型。', D.usage, 'star'],
+    ['business-terms', '商务情境选词', '在商务场景里选对术语。', D.termQs, 'bag']
   ];
   var unit = Number(new URLSearchParams(location.search).get('unit')) || 0;
 
@@ -60,9 +68,12 @@
       var ok = !unit || g[3].some(function (i) { return i.unit === unit; });
       if (!ok) missing.push(g[1]);
       box.appendChild(el('a', {
-        class: 'game', href: ok ? g[0] + '/index.html' + (unit ? '?unit=' + unit : '') : null,
+        class: 'game', 'data-game': g[0], href: ok ? g[0] + '/index.html' + (unit ? '?unit=' + unit : '') : null,
         'aria-disabled': ok ? null : 'true'
-      }, [el('strong', { text: g[1] }), el('span', { text: ok ? g[2] : '本游戏暂不包含 Unit ' + unit })]));
+      }, [
+        el('img', { src: 'shared/img/' + g[4] + '.svg', alt: '', width: '72', height: '72' }),
+        el('span', {}, [el('strong', { text: g[1] }), el('span', { text: ok ? g[2] : '本游戏暂不包含 Unit ' + unit })])
+      ]));
     });
     var hint = document.getElementById('hint');
     hint.hidden = !missing.length;

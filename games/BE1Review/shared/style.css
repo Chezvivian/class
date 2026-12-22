@@ -1,0 +1,91 @@
+/* 糖果色小游戏风格。每个游戏一套主题色：--tint 浅底，--candy 亮色，--deep 文字与按钮 */
+:root { --ink: #4a2c4a; --soft: #7a5670; --cream: #fff8f1; --line: #f3dfe4; --tint: #ffe3ec; --candy: #ffb3c8; --deep: #b81f5b; }
+[data-game="word-family"] { --tint: #ddf7e8; --candy: #9fe5bb; --deep: #14693f; }
+[data-game="usage"] { --tint: #fff0c2; --candy: #ffd966; --deep: #855400; }
+[data-game="business-terms"] { --tint: #ece6ff; --candy: #cbbcff; --deep: #5534b5; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; color: var(--ink); background: var(--cream) radial-gradient(var(--tint) 3px, transparent 3.5px) 0 0 / 34px 34px; font: 17px/1.65 ui-rounded, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; overflow-wrap: break-word; }
+::selection { background: var(--candy); }
+.wrap { max-width: 760px; margin: 0 auto; padding: 16px 16px 48px; }
+nav { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-bottom: 8px; }
+a { color: var(--deep); text-underline-offset: 3px; }
+nav a { display: inline-block; padding: 6px 16px; background: #fff; border: 2px solid var(--line); border-radius: 999px; text-decoration: none; }
+h1, h2, h3, .big, .game strong { font-family: ui-rounded, "Yuanti SC", "YouYuan", "PingFang SC", "Microsoft YaHei", sans-serif; }
+h1 { margin: 0; font-size: 1.8rem; line-height: 1.3; }
+h2, h3 { margin: 12px 0 8px; }
+p { margin: 6px 0; }
+.muted { color: var(--soft); font-size: .88rem; }
+
+.hero { display: flex; align-items: center; gap: 14px; margin: 10px 0; }
+.hero p { margin: 0; color: var(--soft); }
+.hub-hero { text-align: center; margin: 8px 0 18px; }
+.friends { display: flex; justify-content: center; gap: 6px; }
+.friends img:nth-child(odd) { transform: rotate(-7deg); }
+.friends img:nth-child(even) { transform: rotate(7deg) translateY(6px); }
+.mascot { flex: none; }
+
+.panel, .qcard, .feedback.show { background: #fff; border: 2px solid var(--line); border-radius: 26px; padding: 20px; margin: 12px 0; box-shadow: 0 10px 24px -14px rgba(120, 50, 90, .28); }
+button { font: inherit; color: inherit; cursor: pointer; transition: transform .2s cubic-bezier(.16, 1, .3, 1), box-shadow .2s; }
+button:not(:disabled):hover { transform: translateY(-2px); }
+button:not(:disabled):active { transform: translateY(1px) scale(.98); }
+button:disabled { cursor: default; opacity: .55; }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.btn { min-height: 50px; padding: 8px 24px; border: 2px solid var(--candy); border-radius: 999px; background: #fff; font-weight: 600; }
+.btn.primary { background: var(--deep); border-color: var(--deep); color: #fff; box-shadow: 0 8px 16px -8px var(--deep); }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { min-height: 44px; min-width: 76px; padding: 6px 12px; border: 2px solid var(--line); border-radius: 999px; background: #fff; }
+.chip.on { background: var(--candy); border-color: var(--deep); font-weight: 700; }
+.chip.empty:not(.on) { color: var(--soft); border-style: dashed; }
+.modes { display: grid; gap: 10px; }
+.mode { text-align: left; padding: 12px 18px; border: 2px solid var(--line); border-radius: 20px; background: #fff; }
+.mode.on { border-color: var(--deep); background: var(--tint); }
+.mode span { display: block; font-size: .9rem; color: var(--soft); }
+.notice { background: #fff0c2; border-radius: 18px; padding: 10px 16px; }
+
+.games { display: grid; gap: 14px; margin: 16px 0; }
+.game { display: flex; align-items: center; gap: 14px; padding: 18px; min-height: 108px; border-radius: 28px; background: var(--tint); border: 3px solid var(--candy); color: var(--ink); text-decoration: none; box-shadow: 0 12px 22px -16px var(--deep); transition: transform .25s cubic-bezier(.16, 1, .3, 1); }
+.game img { flex: none; }
+.game strong { display: block; font-size: 1.35rem; color: var(--deep); }
+.game span span { display: block; font-size: .95rem; }
+.game[href]:hover { transform: translateY(-3px) rotate(-.6deg); }
+.game[href]:hover img { transform: rotate(-8deg); }
+.game[aria-disabled="true"] { background: #f1ecee; border: 3px dashed #d8ccd2; box-shadow: none; }
+.game[aria-disabled="true"] img { filter: grayscale(1); opacity: .5; }
+.game[aria-disabled="true"] strong { color: var(--soft); }
+
+.progress { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: .92rem; color: var(--soft); }
+.track { display: flex; gap: 5px; }
+.track i { flex: 1; height: 10px; border-radius: 99px; background: #fff; border: 2px solid var(--candy); }
+.track i.done { background: var(--candy); }
+.track i.now { background: var(--deep); border-color: var(--deep); }
+.link { border: 0; background: none; color: var(--deep); text-decoration: underline; min-height: 44px; }
+.prompt { font-size: 1.25rem; font-weight: 600; }
+.big { font-size: clamp(2rem, 9vw, 3rem); font-weight: 700; text-align: center; line-height: 1.2; color: var(--deep); margin: 18px 0 8px; }
+.center { text-align: center; }
+.options { display: grid; gap: 12px; margin-top: 16px; }
+.option { text-align: left; min-height: 56px; padding: 10px 20px; border: 2px solid var(--line); border-radius: 20px; background: #fff; }
+.option:not(:disabled):hover { border-color: var(--deep); background: var(--tint); }
+.option:disabled { opacity: 1; }
+.option.right { border-color: #1f8a50; background: #dcf6e6; }
+.option.wrong { border-color: #c9364f; background: #ffe4e8; }
+.type-form { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.answer { flex: 1 1 100%; min-width: 0; font: inherit; font-size: 1.2rem; color: var(--ink); caret-color: var(--deep); padding: 12px 18px; border: 2px solid var(--candy); border-radius: 20px; }
+.answer::placeholder { color: var(--soft); }
+.feedback.show.good { border-color: #1f8a50; }
+.feedback.show.bad { border-color: #c9364f; }
+.verdict { font-weight: 700; font-size: 1.2rem; padding: 8px 16px; border-radius: 16px; margin-top: 0; }
+.good .verdict { color: #145c36; background: #dcf6e6; animation: hop .5s cubic-bezier(.16, 1, .3, 1); }
+.bad .verdict { color: #9c2038; background: #ffe4e8; }
+.fb-part h4 { display: inline-block; margin: 14px 0 2px; padding: 2px 14px; border-radius: 999px; background: var(--tint); color: var(--deep); }
+.next { margin-top: 16px; width: 100%; }
+.result > .mascot { display: block; margin: 0 auto; }
+.result > h2 { text-align: center; }
+.cheer { animation: hop .7s cubic-bezier(.16, 1, .3, 1); }
+.score { font-size: 1.4rem; font-weight: 700; text-align: center; color: var(--deep); }
+.wrong-list { padding-left: 20px; }
+.wrong-list li { margin-bottom: 14px; }
+footer { margin-top: 24px; font-size: .85rem; color: var(--soft); text-align: center; }
+@keyframes hop { 40% { transform: translateY(-10px) scale(1.03); } }
+@media (min-width: 620px) { .games { grid-template-columns: 1fr 1fr; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

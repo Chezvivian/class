@@ -6,10 +6,13 @@
 <title>词义闪卡 · 期末复习小游戏</title>
 <link rel="stylesheet" href="../shared/style.css">
 </head>
-<body>
+<body data-game="flashcards">
 <main class="wrap">
   <nav><a href="../index.html">← 返回复习小游戏</a></nav>
-  <h1>词义闪卡</h1>
+  <header class="hero">
+    <img class="mascot" src="../shared/img/cat.svg" alt="" width="84" height="84">
+    <div><h1>词义闪卡</h1><p>翻一翻、拼一拼，把单词记牢。</p></div>
+  </header>
   <div id="app"></div>
   <footer>本页为复习练习，依据课堂材料编写，不是期末原题或命题预测。</footer>
 </main>
@@ -24,16 +27,14 @@
     var x = VOCAB_EXTRA[v.unit + '|' + v.word] || {};
     var answer = [
       p(v.word + (x.phonetic ? '  ' + x.phonetic : ''), 'prompt'),
-      p((v.pos ? v.pos + ' ' : '') + v.zh + (v.pos ? '' : '（合订本未标注词性）')),
+      p((v.pos ? v.pos + ' ' : '') + v.zh + ''),
       p('常用搭配：' + v.colloc)
     ];
     if (x.example) answer.push(p('例句：' + x.example));
-    var basis = [];
-    if (x.phonetic) basis.push(p((x.example ? '音标与例句：' : '音标：') + x.source + ' · ' + x.section, 'muted'));
     var more = [p('搭配：' + v.colloc)];
     if (v.family) more.push(p('相关词形：' + v.family));
     if (v.note) more.push(p('提示：' + v.note));
-    return { answer: answer, basis: basis, more: more };
+    return { answer: answer, basis: [], more: more };
   }
 
   BE.runGame({

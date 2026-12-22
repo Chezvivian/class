@@ -18,9 +18,16 @@ layout: post
 
 <!-- 期末复习小游戏入口 -->
 <div style="margin:0 0 32px 0;">
-  <a href="{{ '/BE_pdf/2026autumn/review-games/' | relative_url }}" style="display:block; background:#1f3f86; color:#fff; border-radius:12px; padding:22px 30px; text-align:center; text-decoration:none; box-shadow:0 4px 14px rgba(31,63,134,0.25);">
-    <span style="display:block; font-size:1.6em; font-weight:700; color:#fff;">期末复习小游戏</span>
-    <span style="display:block; margin-top:6px; color:#fff;">复习本学期单词的词义、搭配和词形变化，以及用法和商务术语。</span>
+  <!-- target="_self" 不能删：主题脚本会拦截没有 target 的站内链接，导致点击没反应 -->
+  <a href="{{ '/games/BE1Review/' | relative_url }}" target="_self" style="display:block; background:#ffe3ec; color:#4a2c4a; border:3px solid #ffb3c8; border-radius:28px; padding:18px 24px; text-align:center; text-decoration:none; box-shadow:0 12px 22px -14px #b81f5b;">
+    <span style="display:flex; justify-content:center; gap:8px;">
+      <img src="{{ '/games/BE1Review/shared/img/cat.svg' | relative_url }}" alt="" style="width:56px; height:56px; margin:0;">
+      <img src="{{ '/games/BE1Review/shared/img/sprout.svg' | relative_url }}" alt="" style="width:56px; height:56px; margin:0;">
+      <img src="{{ '/games/BE1Review/shared/img/star.svg' | relative_url }}" alt="" style="width:56px; height:56px; margin:0;">
+      <img src="{{ '/games/BE1Review/shared/img/bag.svg' | relative_url }}" alt="" style="width:56px; height:56px; margin:0;">
+    </span>
+    <span style="display:block; font-size:1.6em; font-weight:700; color:#b81f5b;">期末复习小游戏</span>
+    <span style="display:block; margin-top:6px; color:#4a2c4a;">复习本学期单词的词义、搭配和词形变化，以及用法和商务术语。</span>
   </a>
 </div>
 

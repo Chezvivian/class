@@ -46,7 +46,7 @@
   }
 
   function sourceText(item) {
-    return 'Unit ' + item.unit + ' · ' + item.source + ' · ' + item.section;
+    return 'Unit ' + item.unit + (item.source ? ' ' + item.source : '');
   }
 
   function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -182,8 +182,8 @@
         feedback: function (info, ok, extra) {
           feedback.textContent = '';
           feedback.className = 'feedback show' + (ok === true ? ' good' : ok === false ? ' bad' : '');
-          if (ok === true) feedback.appendChild(p('✓ 回答正确', 'verdict'));
-          if (ok === false) feedback.appendChild(p('✗ 回答错误', 'verdict'));
+          if (ok === true) feedback.appendChild(p('答对啦！', 'verdict'));
+          if (ok === false) feedback.appendChild(p('差一点，记住它就赚到了。', 'verdict'));
           feedback.appendChild(section('正确答案', info.answer));
           feedback.appendChild(section('依据', [p(sourceText(item))].concat(info.basis || [])));
           feedback.appendChild(section('拓展', info.more));
@@ -218,6 +218,9 @@
           el('span', { text: (state.review ? '错题复习 · ' : '') + '第 ' + (state.i + 1) + ' / ' + state.list.length + ' 题 · Unit ' + item.unit }),
           el('button', { type: 'button', class: 'link', text: '结束本局', onclick: function () { if (state.records.length) result(); else setup(); } })
         ]),
+        el('div', { class: 'track', 'aria-hidden': 'true' }, state.list.map(function (_, n) {
+          return el('i', { class: n < state.i ? 'done' : n === state.i ? 'now' : '' });
+        })),
         card, feedback
       ]);
       cfg.render(item, api, mode);
@@ -229,8 +232,9 @@
       var wrong = state.wrong;
       var w = wrongPool().length;
       show([
-        el('div', { class: 'panel' }, [
-          el('h2', { text: '本局结果' }),
+        el('div', { class: 'panel result' }, [
+          el('img', { class: 'mascot cheer', src: document.querySelector('.hero .mascot').getAttribute('src'), alt: '', width: '110', height: '110' }),
+          el('h2', { text: right === recs.length ? '全对！太厉害了' : right >= recs.length * 0.7 ? '很不错，继续保持' : '练一次就进步一点' }),
           el('p', { class: 'score', text: '完成 ' + recs.length + ' 题，正确 ' + right + ' 题' }),
           wrong.length ? el('h3', { text: '本局错题' }) : p('本局没有错题。'),
           el('ul', { class: 'wrong-list' }, wrong.map(function (r) {

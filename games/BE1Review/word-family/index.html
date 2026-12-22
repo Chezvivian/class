@@ -6,14 +6,18 @@
 <title>词族变形 · 期末复习小游戏</title>
 <link rel="stylesheet" href="../shared/style.css">
 </head>
-<body>
+<body data-game="word-family">
 <main class="wrap">
   <nav><a href="../index.html">← 返回复习小游戏</a></nav>
-  <h1>词族变形</h1>
+  <header class="hero">
+    <img class="mascot" src="../shared/img/sprout.svg" alt="" width="84" height="84">
+    <div><h1>词族变形</h1><p>一个词根，长出好几种样子。</p></div>
+  </header>
   <div id="app"></div>
   <footer>本页为复习练习，依据课堂材料编写，不是期末原题或命题预测。</footer>
 </main>
 <script src="../shared/data.js"></script>
+<script src="../shared/wordform-zh.js"></script>
 <script src="../shared/app.js"></script>
 <script>
 (function () {
@@ -29,9 +33,15 @@
       api.card.appendChild(BE.typing('写出正确形式', function (value) {
         var ok = w.answers.map(BE.normalize).indexOf(BE.normalize(value)) >= 0;
         api.record({ question: question, your: value || '（未作答）', correct: w.answers[0], ok: ok });
-        var answer = [p(w.answers[0], 'prompt'), p(w.sentence.replace('______', w.answers[0]))];
+        var zh = WORDFORM_ZH[w.unit + '|' + w.answers[0]];
+        var answer = [
+          p(w.answers[0] + '　' + zh[1], 'prompt'),
+          p('原词 ' + w.base + '：' + zh[0]),
+          p(w.sentence.replace('______', w.answers[0]), 'en'),
+          p('句意：' + zh[2])
+        ];
         var more = [p('词族变化链：' + w.chain)];
-        if (w.more) more.push(p('同一词族的另一个形式：' + w.more), p('例句出处：' + w.moreFrom, 'muted'));
+        if (w.more) more.push(p('同一词族的另一个形式：' + w.more, 'en'), p('意思：' + zh[3]));
         if (w.pitfall) more.push(p('易错点：' + w.pitfall));
         api.feedback({ answer: answer, basis: [p('为什么用这个形式：' + w.reason)], more: more }, ok);
         api.showNext();
