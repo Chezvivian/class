@@ -2,6 +2,8 @@
 (function () {
   var REC_KEY = 'be1review.records';
   var WRONG_KEY = 'be1review.wrong';
+  var DONE_KEY = 'be1review.done'; // 本轮已做过的题号
+  var LAST_KEY = 'be1review.last'; // 上一组做过的题号
   var ROUND = 10;
   var UNITS = [1, 2, 3, 4, 5, 6, 7, 8];
   var memory = {};
@@ -83,6 +85,74 @@
   }
   function p(text, cls) { return el('p', { text: text, class: cls }); }
 
+  /* 抽一组题。优先级：没做过的 → 做过且答错的 → 做过且答对的；上一组做过的题不会被补进来。
+     没做过但出现在上一组的题（只在开始新一轮后出现）排在最后。同一组尽量不重复考同一个词。 */
+  function selectRound(pool, opt) {
+    var done = opt.done || [], last = opt.last || [], wrong = opt.wrong || [];
+    var size = opt.size || ROUND;
+    var keyOf = opt.keyOf || function (i) { return i.id; };
+    var tiers = [[], [], [], []];
+    shuffle(pool).forEach(function (i) {
+      var isDone = done.indexOf(i.id) >= 0, isLast = last.indexOf(i.id) >= 0;
+      if (!isDone) tiers[isLast ? 3 : 0].push(i);
+      else if (!isLast) tiers[wrong.indexOf(i.id) >= 0 ? 1 : 2].push(i);
+    });
+    var picked = [], seen = {};
+    tiers.forEach(function (tier) {
+      var same = [];
+      tier.forEach(function (i) {
+        var k = keyOf(i);
+        if (picked.length >= size) return;
+        if (seen[k]) same.push(i); else { seen[k] = true; picked.push(i); }
+      });
+      same.forEach(function (i) { if (picked.length < size) picked.push(i); });
+    });
+    return shuffle(picked);
+  }
+
+  function doneIds(gameKey) { return load(DONE_KEY, {})[gameKey] || []; }
+  function setDone(gameKey, ids) {
+    var all = load(DONE_KEY, {});
+    all[gameKey] = ids;
+    save(DONE_KEY, all);
+  }
+  function doneCount(gameKey, items) {
+    var ids = doneIds(gameKey);
+    return items.filter(function (i) { return ids.indexOf(i.id) >= 0; }).length;
+  }
+
+  /* 进度条：title 说明范围，done / total 为已做题数和总题数 */
+  function meter(title, done, total) {
+    var left = total - done;
+    var text = left > 0
+      ? '已完成 ' + done + ' / ' + total + ' 题，还剩约 ' + Math.ceil(left / ROUND) + ' 组'
+      : '已刷完一轮：' + done + ' / ' + total + ' 题';
+    return el('div', { class: 'meter-box' }, [
+      el('p', {}, [el('strong', { text: title }), ' ' + text]),
+      el('div', { class: 'meter', role: 'progressbar', 'aria-label': title, 'aria-valuemin': '0', 'aria-valuemax': String(total), 'aria-valuenow': String(done) }, [
+        el('i', { style: 'width:' + (total ? Math.round(done / total * 100) : 0) + '%' })
+      ])
+    ]);
+  }
+
+  /* 一个词的全部常见词性和意思 */
+  function senseList(key) {
+    var entry = window.REVIEW_DATA && window.REVIEW_DATA.senses && window.REVIEW_DATA.senses[key];
+    if (!entry) return [];
+    var TAGS = { t: '课文义', x: '拓展义', u4: 'Unit 4 课文义' };
+    return [
+      p(entry.head + ' 的常见词性和意思：'),
+      el('ul', { class: 'senses' }, entry.list.map(function (s) {
+        return el('li', {}, [
+          el('span', { class: 'tag' + (s[2] === 'x' ? ' extra' : ''), text: TAGS[s[2]] }),
+          ' ' + s[0] + ' ' + s[1],
+          el('span', { class: 'muted eg', text: s[3] })
+        ]);
+      })),
+      p('“拓展义”超出课文范围，供迁移学习。', 'muted')
+    ];
+  }
+
   /* cfg: { name, modes?: [{id,label,desc}], items(mode), pickKey?(item), render(item, api, mode) } */
   function runGame(cfg) {
     var root = document.getElementById('app');
@@ -106,6 +176,31 @@
     function wrongPool() {
       var ids = wrongIds();
       return byUnit().filter(function (i) { return ids.indexOf(i.id) >= 0; });
+    }
+    function allDone(pool) { return pool.length > 0 && doneCount(wrongKey(), pool) === pool.length; }
+    function lastIds() { return load(LAST_KEY, {})[wrongKey()] || []; }
+    /* 一轮做完后，只清当前范围的进度；上一组记录保留，新一轮第一组避开它 */
+    function clearDone(pool) {
+      var ids = pool.map(function (i) { return i.id; });
+      setDone(wrongKey(), doneIds(wrongKey()).filter(function (x) { return ids.indexOf(x) < 0; }));
+    }
+    function roundFor(pool, review) {
+      return selectRound(pool, review ? { keyOf: cfg.pickKey } : {
+        keyOf: cfg.pickKey, last: lastIds(), wrong: wrongIds(), done: allDone(pool) ? [] : doneIds(wrongKey())
+      });
+    }
+    function scopeMeter(pool) {
+      return meter((unit ? 'Unit ' + unit : '全部单元') + '进度：', doneCount(wrongKey(), pool), pool.length);
+    }
+    function resetButton() {
+      return el('button', {
+        type: 'button', class: 'link', text: '重置本题型进度', disabled: doneIds(wrongKey()).length ? null : 'disabled',
+        onclick: function () {
+          if (!confirm('确定把本题型的进度清零吗？练习记录和错题本会保留。')) return;
+          setDone(wrongKey(), []);
+          setup('进度已清零。');
+        }
+      });
     }
 
     function show(nodes) {
@@ -137,9 +232,16 @@
         body = el('div', { class: 'notice' }, [p('本游戏暂不包含 Unit ' + unit + ' 的内容。请选择其他单元，或选择“全部”。')]);
       } else {
         var w = wrongPool().length;
-        body = el('div', { class: 'actions' }, [
-          el('button', { type: 'button', class: 'btn primary', text: '开始练习（' + Math.min(ROUND, pool.length) + ' 题）', onclick: function () { start(pool, false); } }),
-          el('button', { type: 'button', class: 'btn', text: '只复习错题（' + w + '）', disabled: w ? null : 'disabled', onclick: function () { start(wrongPool(), true); } })
+        var finished = allDone(pool);
+        var size = roundFor(pool, false).length;
+        body = el('div', {}, [
+          scopeMeter(pool),
+          finished ? p('这个范围已经刷完一轮啦！开始新一轮会把它的进度清零，练习记录和错题本会保留。', 'notice') : null,
+          el('div', { class: 'actions' }, [
+            el('button', { type: 'button', class: 'btn primary', text: (finished ? '开始新一轮（' : '开始练习（') + size + ' 题）', onclick: function () { start(pool, false); } }),
+            el('button', { type: 'button', class: 'btn', text: '只复习错题（' + w + '）', disabled: w ? null : 'disabled', onclick: function () { start(wrongPool(), true); } })
+          ]),
+          resetButton()
         ]);
       }
       show([
@@ -150,18 +252,11 @@
       ]);
     }
 
-    function pickRound(pool) {
-      var seen = {}, first = [], rest = [];
-      shuffle(pool).forEach(function (i) {
-        var k = cfg.pickKey ? cfg.pickKey(i) : i.id;
-        if (seen[k]) rest.push(i); else { seen[k] = true; first.push(i); }
-      });
-      return first.concat(rest).slice(0, ROUND);
-    }
-
     function start(pool, review) {
       if (!pool.length) { setup('当前范围没有错题了。'); return; }
-      state = { list: pickRound(pool), i: 0, review: review, records: [], wrong: [] };
+      var list = roundFor(pool, review);
+      if (!review && allDone(pool)) clearDone(pool);
+      state = { list: list, i: 0, review: review, records: [], wrong: [], ids: [] };
       question();
     }
 
@@ -202,6 +297,13 @@
           if (!save(REC_KEY, all)) alert('浏览器无法保存记录（可能处于无痕模式或空间已满）。请在本局结束后立即导出。');
           if (!r.ok) state.wrong.push(rec);
           setWrong(item.id, !r.ok);
+          // 答过的题才计入进度和“上一组”
+          var done = doneIds(wrongKey());
+          if (done.indexOf(item.id) < 0) setDone(wrongKey(), done.concat(item.id));
+          state.ids.push(item.id);
+          var last = load(LAST_KEY, {});
+          last[wrongKey()] = state.ids;
+          save(LAST_KEY, last);
         },
         showNext: function () {
           if (nextBtn) return;
@@ -231,11 +333,15 @@
       var right = recs.filter(function (r) { return r.ok; }).length;
       var wrong = state.wrong;
       var w = wrongPool().length;
+      var pool = byUnit();
+      var finished = allDone(pool);
       show([
         el('div', { class: 'panel result' }, [
           el('img', { class: 'mascot cheer', src: document.querySelector('.hero .mascot').getAttribute('src'), alt: '', width: '110', height: '110' }),
           el('h2', { text: right === recs.length ? '全对！太厉害了' : right >= recs.length * 0.7 ? '很不错，继续保持' : '练一次就进步一点' }),
           el('p', { class: 'score', text: '完成 ' + recs.length + ' 题，正确 ' + right + ' 题' }),
+          scopeMeter(pool),
+          finished ? p('这个范围已经刷完一轮啦！', 'notice') : null,
           wrong.length ? el('h3', { text: '本局错题' }) : p('本局没有错题。'),
           el('ul', { class: 'wrong-list' }, wrong.map(function (r) {
             return el('li', {}, [
@@ -246,7 +352,7 @@
             ]);
           })),
           el('div', { class: 'actions' }, [
-            el('button', { type: 'button', class: 'btn primary', text: '再练一局', onclick: function () { var pool = byUnit(); start(pool, false); } }),
+            el('button', { type: 'button', class: 'btn primary', text: finished ? '开始新一轮' : '下一组', onclick: function () { start(byUnit(), false); } }),
             el('button', { type: 'button', class: 'btn', text: '导出本次记录', onclick: function () { exportCSV(recs); } }),
             el('button', { type: 'button', class: 'btn', text: '只复习错题（' + w + '）', disabled: w ? null : 'disabled', onclick: function () { start(wrongPool(), true); } }),
             el('button', { type: 'button', class: 'btn', text: '更换单元', onclick: function () { setup(); } })
@@ -300,6 +406,7 @@
   window.BE = {
     UNITS: UNITS, el: el, p: p, shuffle: shuffle, normalize: normalize, runGame: runGame,
     choices: choices, typing: typing, exportCSV: exportCSV, toCSV: toCSV,
+    selectRound: selectRound, doneCount: doneCount, senseList: senseList,
     allRecords: function () { return load(REC_KEY, []); }
   };
 })();

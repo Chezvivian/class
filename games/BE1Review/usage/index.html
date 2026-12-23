@@ -17,25 +17,43 @@
   <footer>本页为复习练习，依据课堂材料编写，不是期末原题或命题预测。</footer>
 </main>
 <script src="../shared/data.js"></script>
+<script src="../shared/data-extra.js"></script>
 <script src="../shared/app.js"></script>
 <script>
 (function () {
-  var p = BE.p;
+  var el = BE.el, p = BE.p;
+
+  /* 一词多义题：句子里标出考查词 */
+  function marked(q) {
+    return el('p', { class: 'prompt' }, [q.parts[0], el('mark', { text: q.parts[1] }), q.parts[2]]);
+  }
+
   BE.runGame({
     name: '用法选择',
     items: function () { return REVIEW_DATA.usage; },
+    pickKey: function (q) { return q.key || q.id; },
     render: function (q, api) {
       var correct = q.options[0];
-      api.card.appendChild(p(q.sentence, 'prompt'));
+      var question = q.sentence;
+      if (q.parts) {
+        question += '（' + q.parts[1] + ' 在句中的意思）';
+        api.card.appendChild(p('标出的词在句中是什么词性、什么意思？', 'muted'));
+        api.card.appendChild(marked(q));
+      } else {
+        api.card.appendChild(p(q.sentence, 'prompt'));
+      }
       api.card.appendChild(BE.choices(api, q.options, correct, function (picked, ok, order) {
-        api.record({ question: q.sentence, your: picked, correct: correct, ok: ok });
+        api.record({ question: question, your: picked, correct: correct, ok: ok });
         var basis = [p('考查点：' + q.type)].concat(order.map(function (opt, idx) {
           return p('ABCD'[idx] + '. ' + opt + (opt === correct ? '（正确）' : '') + '：' + q.why[q.options.indexOf(opt)]);
         }));
+        var more = q.more ? [p('换个句子：' + q.more)] : [];
         api.feedback({
-          answer: [p(correct, 'prompt'), p(q.sentence.replace('______', correct))],
+          answer: q.parts
+            ? [p(correct, 'prompt'), marked(q)]
+            : [p(correct, 'prompt'), p(q.sentence.replace('______', correct))],
           basis: basis,
-          more: [p('换个句子：' + q.more)]
+          more: more.concat(BE.senseList(q.senseKey))
         }, ok);
         api.showNext();
       }));

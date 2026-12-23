@@ -35,6 +35,7 @@
 </main>
 
 <script src="shared/data.js"></script>
+<script src="shared/data-extra.js"></script>
 <script src="shared/app.js"></script>
 <script>
 (function () {
@@ -42,10 +43,18 @@
   var games = [
     ['flashcards', '词义闪卡', '翻牌回忆词义，或看提示拼英文。', D.vocab, 'cat'],
     ['word-family', '词族变形', '用给定词的正确形式填空。', D.wordForms, 'sprout'],
-    ['usage', '用法选择', '辨析词语、搭配和句型。', D.usage, 'star'],
+    ['usage', '用法选择', '辨析一词多义、易混词、搭配和句型。', D.usage, 'star'],
     ['business-terms', '商务情境选词', '在商务场景里选对术语。', D.termQs, 'bag']
   ];
   var unit = Number(new URLSearchParams(location.search).get('unit')) || 0;
+
+  /* 当前筛选范围内的完成数；闪卡的两种模式分开计 */
+  function progressText(g) {
+    var items = g[3].filter(function (i) { return !unit || i.unit === unit; });
+    if (g[0] !== 'flashcards') return '已完成 ' + BE.doneCount(g[1], items) + ' / ' + items.length + ' 题';
+    return '看英文 ' + BE.doneCount(g[1] + ':recall', items) + ' / ' + items.length +
+      ' · 写英文 ' + BE.doneCount(g[1] + ':spell', items) + ' / ' + items.length;
+  }
 
   function draw() {
     var chips = document.getElementById('units');
@@ -72,7 +81,11 @@
         'aria-disabled': ok ? null : 'true'
       }, [
         el('img', { src: 'shared/img/' + g[4] + '.svg', alt: '', width: '72', height: '72' }),
-        el('span', {}, [el('strong', { text: g[1] }), el('span', { text: ok ? g[2] : '本游戏暂不包含 Unit ' + unit })])
+        el('span', {}, [
+          el('strong', { text: g[1] }),
+          el('span', { text: ok ? g[2] : '本游戏暂不包含 Unit ' + unit }),
+          ok ? el('span', { class: 'game-progress', text: progressText(g) }) : null
+        ])
       ]));
     });
     var hint = document.getElementById('hint');

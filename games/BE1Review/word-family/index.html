@@ -17,6 +17,7 @@
   <footer>本页为复习练习，依据课堂材料编写，不是期末原题或命题预测。</footer>
 </main>
 <script src="../shared/data.js"></script>
+<script src="../shared/data-extra.js"></script>
 <script src="../shared/wordform-zh.js"></script>
 <script src="../shared/app.js"></script>
 <script>
@@ -25,7 +26,7 @@
   BE.runGame({
     name: '词族变形',
     items: function () { return REVIEW_DATA.wordForms; },
-    pickKey: function (i) { return i.unit + i.chain; },
+    pickKey: function (i) { return i.unit + '|' + i.chain.split(/[\s→↔；]/)[0]; }, // 同一词族一组只考一次
     render: function (w, api) {
       var question = w.sentence + ' (' + w.base + ')';
       api.card.appendChild(p('用括号中词的正确形式填空', 'muted'));
@@ -33,7 +34,7 @@
       api.card.appendChild(BE.typing('写出正确形式', function (value) {
         var ok = w.answers.map(BE.normalize).indexOf(BE.normalize(value)) >= 0;
         api.record({ question: question, your: value || '（未作答）', correct: w.answers[0], ok: ok });
-        var zh = WORDFORM_ZH[w.unit + '|' + w.answers[0]];
+        var zh = w.zh || WORDFORM_ZH[w.unit + '|' + w.answers[0]];
         var answer = [
           p(w.answers[0] + '　' + zh[1], 'prompt'),
           p('原词 ' + w.base + '：' + zh[0]),

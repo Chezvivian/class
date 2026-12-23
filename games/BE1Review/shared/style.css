@@ -50,6 +50,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .game img { flex: none; background: #fff; border-radius: 22px; padding: 4px; }
 .game strong { display: block; font-size: 1.35rem; }
 .game span span { display: block; font-size: .95rem; }
+.game span .game-progress { margin-top: 4px; font-size: .85rem; font-weight: 700; }
 .game[href]:hover { transform: translateY(-3px) rotate(-.6deg); }
 .game[href]:hover img { transform: rotate(-8deg); }
 .game[aria-disabled="true"] { background: #e9eef2; color: var(--soft); border: 3px dashed #c3d0da; box-shadow: none; }
@@ -61,6 +62,15 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .track i.done { background: var(--candy); }
 .track i.now { background: var(--deep); border-color: var(--deep); }
 .link { border: 0; background: none; color: var(--deep); text-decoration: underline; min-height: 44px; }
+.meter-box { margin-top: 16px; }
+.meter { height: 14px; border-radius: 99px; background: #fff; border: 2px solid var(--candy); overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--deep); }
+mark { background: var(--tint); color: var(--deep); border-bottom: 3px solid var(--candy); padding: 0 4px; border-radius: 6px; }
+.senses { padding-left: 20px; }
+.senses li { margin-bottom: 8px; }
+.senses .eg { display: block; }
+.tag { display: inline-block; padding: 0 10px; border-radius: 999px; background: var(--deep); color: #fff; font-size: .8rem; }
+.tag.extra { background: #fff; color: var(--deep); border: 1px solid var(--candy); }
 .prompt { font-size: 1.25rem; font-weight: 600; }
 .big { font-size: clamp(2rem, 9vw, 3rem); font-weight: 700; text-align: center; line-height: 1.2; color: var(--deep); margin: 18px 0 8px; }
 .center { text-align: center; }

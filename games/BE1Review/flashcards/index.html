@@ -17,6 +17,7 @@
   <footer>本页为复习练习，依据课堂材料编写，不是期末原题或命题预测。</footer>
 </main>
 <script src="../shared/data.js"></script>
+<script src="../shared/data-extra.js"></script>
 <script src="../shared/vocab-extra.js"></script>
 <script src="../shared/app.js"></script>
 <script>
@@ -34,7 +35,7 @@
     var more = [p('搭配：' + v.colloc)];
     if (v.family) more.push(p('相关词形：' + v.family));
     if (v.note) more.push(p('提示：' + v.note));
-    return { answer: answer, basis: [], more: more };
+    return { answer: answer, basis: [], more: more.concat(BE.senseList(v.unit + '|' + v.word)) };
   }
 
   BE.runGame({
